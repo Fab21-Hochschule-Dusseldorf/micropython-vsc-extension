@@ -11,6 +11,7 @@
 import { EventEmitter } from "events";
 import * as fs from "fs";
 import { Decoder, build, Message } from "./wireProtocol";
+import { openSerial } from "./rfc2217";
 
 // Loaded on first use, not at import time.  serialport is a native module; if
 // it ever fails to load, that must surface as a clear error from the command
@@ -175,7 +176,21 @@ export function trimToTail(devicePath: string, max = DEVICE_PATH_MAX): string {
     return tail;
 }
 
+/**
+ * Ports given by the user's settings (micropython-debugger.debugPort / replPort), taken in place of
+ * the USB discovery: a board's serial device it cannot tell by its USB identity, or a port over the
+ * network, rfc2217://host:port (a port server's, a simulated board's). Set by the extension.
+ */
+let configured: { debug?: string; repl?: string } = {};
+
+export function setConfiguredPorts(ports: { debug?: string; repl?: string }): void {
+    configured = { debug: ports.debug || undefined, repl: ports.repl || undefined };
+}
+
 export async function findPorts(): Promise<DevicePorts> {
+    if (configured.debug) {
+        return { debug: configured.debug, repl: configured.repl };
+    }
     const ports = await serialport().SerialPort.list();
     const result: DevicePorts = {};
 
@@ -261,7 +276,7 @@ export class DeviceLink extends EventEmitter {
             // request that the device firmware discards); on a real UART
             // via bridge chip (CP2102/CH340/FTDI) the value is honored.
             // Default 115200 matches every firmware we ship.
-            const port = new (serialport().SerialPort)(
+            const port = openSerial(serialport,
                 { path, baudRate },
                 (err: Error | null | undefined) => {
                 if (err) {

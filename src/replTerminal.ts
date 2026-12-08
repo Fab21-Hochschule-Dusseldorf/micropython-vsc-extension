@@ -15,6 +15,7 @@
  */
 import * as vscode from "vscode";
 import { findPorts } from "./deviceLink";
+import { openSerial } from "./rfc2217";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let serialportModule: any;
@@ -43,7 +44,7 @@ class ReplPty implements vscode.Pseudoterminal {
         this.writeEmitter.fire(dim(
             "Program output appears here. Press Ctrl-C to stop the program and get a >>> prompt."));
         try {
-            this.port = new (serialport().SerialPort)(
+            this.port = openSerial(serialport,
                 { path: this.path, baudRate: 115200 },
                 (err: Error | null | undefined) => {
                     if (err) {

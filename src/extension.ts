@@ -13,7 +13,7 @@ import * as path from "path";
 import * as fs from "fs";
 import * as os from "os";
 import { MicroPythonDebugSession } from "./debugSession";
-import { DeviceLink, findPorts } from "./deviceLink";
+import { DeviceLink, findPorts, setConfiguredPorts } from "./deviceLink";
 import { Cond } from "./protocol";
 import { openDeviceShell } from "./replTerminal";
 import { updateFirmware, flashFromFile } from "./firmware/updateFirmware";
@@ -23,6 +23,17 @@ import { chooseProgram, hasMicroPythonConfig } from "./launchConfig";
 const output = vscode.window.createOutputChannel("MicroPython Debugger");
 
 export function activate(context: vscode.ExtensionContext): void {
+    // (the ports the settings give, rfc2217:// ones too: taken in place of the USB discovery)
+    const takePorts = () => {
+        const c = vscode.workspace.getConfiguration("micropython-debugger");
+        setConfiguredPorts({ debug: c.get<string>("debugPort"), repl: c.get<string>("replPort") });
+    };
+    takePorts();
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => {
+        if (e.affectsConfiguration("micropython-debugger")) {
+            takePorts();
+        }
+    }));
     output.appendLine("MicroPython Debugger extension activated");
     context.subscriptions.push(output);
     // If this window just opened because "New Project" scaffolded a folder,

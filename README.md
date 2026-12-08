@@ -1,5 +1,21 @@
 # MicroPython Debugger
 
+> **This is Fab21's fork** (Hochschule Düsseldorf) of [GHI Electronics' MicroPython Debugger](https://github.com/ghi-electronics/micropython-vsc-extension), for teaching. It adds:
+>
+> - **Ports over the network by RFC 2217**, `rfc2217://host:port`, wherever a serial port is named: a board shared by a port server, or a simulated one. [fabelica](https://github.com/Fab21-Hochschule-Dusseldorf/fabelica) serves its emulated Pico 2's USB serial so, the REPL on its port and the debug channel on the next. No driver, the same on Windows, macOS and Linux.
+> - The settings **`micropython-debugger.debugPort`** and **`micropython-debugger.replPort`**: the ports taken in place of finding the board by its USB identity, for every command (debugging, the device console, the device's files), a serial device or an `rfc2217://` port.
+>
+> The debugger firmware is GHI's, unchanged. Everything else below is GHI's text.
+>
+> **With fabelica's simulated Pico 2:** give the MCU block GHI's RP2350 debugger firmware (`"firmware": "micropython-rp2350-generic-….uf2"` in its `.mcu.json`) and a `"port"`, run the diagram in Real time, and set in the workspace's settings:
+>
+> ```jsonc
+> "micropython-debugger.replPort": "rfc2217://localhost:2217",
+> "micropython-debugger.debugPort": "rfc2217://localhost:2218"
+> ```
+>
+> F5 then deploys, restarts the simulated chip and stops at your breakpoints, as on a board.
+
 **Real source-level debugging for MicroPython, on real hardware, over USB or UART.**
 
 Set a breakpoint in the gutter. Press F5. Your code deploys, the board restarts, and

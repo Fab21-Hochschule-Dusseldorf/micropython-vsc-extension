@@ -17,6 +17,7 @@ import * as vscode from "vscode";
 import * as fs from "fs/promises";
 import * as path from "path";
 import { loadManifest, FirmwareFamily } from "./manifest";
+import { openSerial } from "../rfc2217";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let serialportModule: any;
@@ -77,7 +78,7 @@ export async function readDeviceVersion(replPort: string): Promise<DeviceVersion
         const timer = setTimeout(() => finish(undefined), REPL_TIMEOUT_MS);
 
         try {
-            port = new (serialport().SerialPort)(
+            port = openSerial(serialport,
                 { path: replPort, baudRate: 115200 },
                 (err: Error | null | undefined) => {
                     if (err) {
