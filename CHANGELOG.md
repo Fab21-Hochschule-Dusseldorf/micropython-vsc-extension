@@ -8,6 +8,8 @@
   `node test/rfc2217_test.js`.
 - Settings `micropython-debugger.debugPort` and `micropython-debugger.replPort`: the ports taken
   in place of the USB discovery, for every command.
+- No firmware update offered for a board reached by `rfc2217://`: its update goes through a
+  UF2 drive or a loader on this computer's USB.
 - Published as `fab21.micropython-debugger`, apart from GHI's.
 
 ## 0.2.2

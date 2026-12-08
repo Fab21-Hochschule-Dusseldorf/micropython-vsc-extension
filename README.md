@@ -7,14 +7,16 @@
 >
 > The debugger firmware is GHI's, unchanged. Everything else below is GHI's text.
 >
-> **With fabelica's simulated Pico 2:** give the MCU block GHI's RP2350 debugger firmware (`"firmware": "micropython-rp2350-generic-….uf2"` in its `.mcu.json`) and a `"port"`, run the diagram in Real time, and set in the workspace's settings:
+> **Install:** the `.vsix` of the [latest release](https://github.com/Fab21-Hochschule-Dusseldorf/micropython-vsc-extension/releases/latest) (*Extensions → … → Install from VSIX…*). Install [MicroPico](https://marketplace.visualstudio.com/items?itemName=paulober.pico-w-go) too and run *MicroPico: Initialize MicroPico project* in the folder: its MicroPython stubs give the editor's hints and completion (`machine`, `Pin` …); this extension debugs.
+>
+> **With fabelica's simulated Pico 2:** give the MCU block GHI's RP2350 debugger firmware ([`micropython-rp2350-generic-….uf2`](https://github.com/Fab21-Hochschule-Dusseldorf/micropython-vsc-extension/tree/main/docs/firmware), named as `"firmware"` in its `.mcu.json`) and a `"port"`, run the diagram in Real time, and add to the workspace's settings (MicroPico's initialization keeps them):
 >
 > ```jsonc
 > "micropython-debugger.replPort": "rfc2217://localhost:2217",
 > "micropython-debugger.debugPort": "rfc2217://localhost:2218"
 > ```
 >
-> F5 then deploys, restarts the simulated chip and stops at your breakpoints, as on a board.
+> F5 then deploys, restarts the simulated chip and stops at your breakpoints, as on a board. No firmware update is offered for a board reached by `rfc2217://`.
 
 **Real source-level debugging for MicroPython, on real hardware, over USB or UART.**
 

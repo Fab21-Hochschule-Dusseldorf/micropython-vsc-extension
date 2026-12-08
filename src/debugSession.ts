@@ -26,6 +26,7 @@ import { compileToMpy } from "./mpyCross";
 import { Cond, KnownDevice, RebootFlag, StepMode, StopReason, STOP_REASON_TO_DAP, Scope as DevScope } from "./protocol";
 import { crc32 } from "./wireProtocol";
 import { deriveLocalNames, verifyAgainstDevice } from "./localNames";
+import { isRfc2217 } from "./rfc2217";
 
 interface LaunchArgs extends DebugProtocol.LaunchRequestArguments {
     program: string;
@@ -246,6 +247,10 @@ export class MicroPythonDebugSession extends DebugSession {
             } else if (!ports.repl) {
                 this.output.appendLine("[updateCheck] skipped: no REPL port was detected -- "
                     + "the check needs both debug and REPL CDC endpoints");
+            } else if (isRfc2217(ports.repl)) {
+                // A board over the network, a simulated one: the update goes through its
+                // UF2 drive or its loader on this computer's USB, neither of which it has.
+                this.output.appendLine("[updateCheck] skipped: the board is reached over the network (rfc2217://)");
             } else {
                 const cancelled = await this.offerFirmwareUpdate(ports.repl);
                 if (cancelled) {
